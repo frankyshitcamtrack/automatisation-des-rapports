@@ -618,7 +618,7 @@ async function generateTotalRepports() {
 
 
 
-    await generateTotalClotureRepport('2025-12-17 00:00:00', '2025-12-17 21:00:00')
+    //await generateTotalClotureRepport('2025-12-17 00:00:00', '2025-12-17 21:00:00')
     //await generateTotalReposHebdo();
     // await generateNigthDrivingReport();
     //await generateTotalRankingRepport();
