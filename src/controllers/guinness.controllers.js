@@ -162,7 +162,7 @@ async function generateMonthlyRepportGuinness() {
 }
 
 async function generateAllRepportGuinness() {
-  //await generateMonthlyRepportGuinness()
+  // await generateMonthlyRepportGuinness()
   //await generateDaylyRepportGuinness();
   cron.schedule(
     '30 6 * * *',

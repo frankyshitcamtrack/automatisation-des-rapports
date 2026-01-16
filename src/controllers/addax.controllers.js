@@ -54,8 +54,8 @@ async function generateAddaxDaylyRepport() {
   const firstHourDay = fistAndLastHourDay.firstHourDayTimestamp;
   const lastHourDay = fistAndLastHourDay.lastHourDayTimestamp;
 
-  //const firstHourDay = "1761692400";
-  //const lastHourDay = "1761778799";
+  // const firstHourDay = "1767740400";
+  // const lastHourDay = "1767826799";
 
   const titleDate = fistAndLastHourDay.dateTitle;
   const pathFile = 'rapport/Adax/EXCEPTION-REPORT-VEHICULES-ADDAX-PETROLEUM';
@@ -239,10 +239,10 @@ async function generateAddaxMonthlyRepport() {
     SOMMAIRE
   )
     .then(async (res) => {
-      const objLenth = res.obj.length;
+      const objLenth = res?.obj?.length;
       if (objLenth > 0) {
-        const data = res.obj;
-        const column = res.excelColum;
+        const data = res?.obj;
+        const column = res?.excelColum;
         const sheetName = 'SOMMAIRE';
         await convertJsonToExcel(
           data,
@@ -480,9 +480,9 @@ async function AddaxMonthlyRepportSynthese() {
 }
 
 async function generateAddaxRepports() {
-  //await generateAddaxDaylyRepport();
+  // await generateAddaxDaylyRepport();
   //await generateAddaxDaylyRepport22h06h();
-  //await generateAddaxMonthlyRepport();
+  // await generateAddaxMonthlyRepport();
   cron.schedule(
     '30 6 * * *',
     async () => {
