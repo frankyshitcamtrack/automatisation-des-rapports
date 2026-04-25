@@ -34,5 +34,4 @@ async function generalControllers() {
       }
     ); */
 }
-
 module.exports = { generalControllers };

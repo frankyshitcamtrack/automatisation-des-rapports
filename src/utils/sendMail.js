@@ -34,7 +34,7 @@ var nodeoutlook = require('nodejs-nodemailer-outlook')
     });
 } */
 
-async function sendMail(from,to,pass,subject,text,filename,path) {
+async function sendMail(from, to, pass, subject, text, filename, path, cc) {
 
     nodeoutlook.sendEmail({
         auth: {
@@ -43,6 +43,7 @@ async function sendMail(from,to,pass,subject,text,filename,path) {
         },
         from: from,
         to: to,
+        cc: cc || [],
         subject: subject,
         text: text,
         attachments: [{

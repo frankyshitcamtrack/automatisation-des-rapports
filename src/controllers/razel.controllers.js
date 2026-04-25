@@ -80,7 +80,7 @@ async function generateDaylyRepportRazelVL() {
     const receivers = await Receivers(RAZEL, 'D');
     /*   const sender = 'rapport.sav@camtrack.net';
     const receivers = [
-      'franky.shity@camtrack.net',
+      'ulrich.kamsu@camtrack.net',
       'j.belloy@razel-bec.fayat.com',
       'lrichard@razel.fr',
       'ageorge@razel.fr',
@@ -969,7 +969,7 @@ async function generateWeeklyRepportRazelVL() {
 
     /*    const sender = 'rapport.sav@camtrack.net';
     const receivers = [
-      'franky.shity@camtrack.net',
+      'ulrich.kamsu@camtrack.net',
       '	j.belloy@razel-bec.fayat.com',
       'lrichard@razel.fr',
       'ageorge@razel.fr',
@@ -1750,7 +1750,7 @@ async function generateDaylyRepportRazelPL() {
 
     /*     const sender = 'rapport.sav@camtrack.net';
     const receivers = [
-      'franky.shity@camtrack.net',
+      'ulrich.kamsu@camtrack.net',
       '	j.belloy@razel-bec.fayat.com',
       'lrichard@razel.fr',
       'ageorge@razel.fr',
@@ -2529,7 +2529,7 @@ async function generateWeeklyRepportRazelPL() {
     const receivers = await Receivers(RAZEL, 'D');
     /*    const sender = 'rapport.sav@camtrack.net';
     const receivers = [
-      'franky.shity@camtrack.net',
+      'ulrich.kamsu@camtrack.net',
       '	j.belloy@razel-bec.fayat.com',
       'lrichard@razel.fr',
       'ageorge@razel.fr',

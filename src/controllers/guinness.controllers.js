@@ -35,59 +35,60 @@ const pass = process.env.PASS_MAIL_SAV;
 async function generateDaylyRepportGuinness() {
   const sender = await Senders(GUINNESS, 'E');
   const receivers = await Receivers(GUINNESS, 'D');
+  const cc = [{ name: 'ulrich', address: 'ulrich.kamsu@camtrack.net' }];
+
   const fistAndLastHourDay = getFistAndLastHourDay();
   const firstHourDay = fistAndLastHourDay.firstHourDayTimestamp;
   const lastHourDay = fistAndLastHourDay.lastHourDayTimestamp;
-  //const firstHourDay = "1749769200";
-  //const lastHourDay = "1749855540";
-
   const titleDate = fistAndLastHourDay.dateTitle;
+
   const pathFile = 'rapport/Guinness/RAPPORT-GUINNESS';
   try {
-    await getRepportData(
-      ADMIN_SABC,
-      RAPPORT_JOURNALIER_GUINESS,
-      GUINNESS,
-      firstHourDay,
-      lastHourDay,
-      RAPPORT_GUINNESS
-    )
-      .then(async (res) => {
-        const objLenth = res?.obj.length;
-        if (objLenth > 0) {
-          const data = res.obj;
-          const column = res.excelColum;
-          await guinnessXlsx(
-            data,
-            RAPPORT_GUINNESS,
-            `${pathFile}-${titleDate}.xlsx`,
-            column
-          );
-        } else {
-          console.log(
-            `no data found in ${RAPPORT_JOURNALIER_GUINESS} ${RAPPORT_GUINNESS}`
-          );
-        }
-      })
-      .then(() => {
-        if (sender && receivers) {
-          setTimeout(() => {
-            sendMail(
-              sender,
-              receivers,
-              pass,
-              RAPPORT_JOURNALIER_GUINESS,
-              `${ACTIVITY_REPORT_SUBJECT_MAIL_GUINNESS}`,
-              `${RAPPORT_JOURNALIER_GUINESS}.xlsx`,
-              path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`)
+      await getRepportData(
+        ADMIN_SABC,
+        RAPPORT_JOURNALIER_GUINESS,
+        GUINNESS,
+        firstHourDay,
+        lastHourDay,
+        RAPPORT_GUINNESS
+      )
+        .then(async (res) => {
+          const objLenth = res?.obj.length;
+          if (objLenth > 0) {
+            const data = res.obj;
+            const column = res.excelColum;
+            await guinnessXlsx(
+              data,
+              RAPPORT_GUINNESS,
+              `${pathFile}-${titleDate}.xlsx`,
+              column
             );
-            deleteFile(
-              path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`)
+          } else {
+            console.log(
+              `no data found in ${RAPPORT_JOURNALIER_GUINESS} ${RAPPORT_GUINNESS}`
             );
-          }, 30000);
-        }
-      })
-      .catch((err) => console.log(err));
+          }
+        })
+        .then(() => {
+          if (sender && receivers) {
+            setTimeout(() => {
+              sendMail(
+                sender,
+                receivers,
+                pass,
+                RAPPORT_JOURNALIER_GUINESS,
+                `${ACTIVITY_REPORT_SUBJECT_MAIL_GUINNESS}`,
+                `${RAPPORT_JOURNALIER_GUINESS}.xlsx`,
+                path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`),
+                cc
+              );
+              deleteFile(
+                path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`)
+              );
+            }, 30000);
+          }
+        })
+        .catch((err) => console.log(err));
   } catch (err) {
     console.error(err);
   }
@@ -162,8 +163,6 @@ async function generateMonthlyRepportGuinness() {
 }
 
 async function generateAllRepportGuinness() {
-  // await generateMonthlyRepportGuinness()
-  //await generateDaylyRepportGuinness();
   cron.schedule(
     '30 6 * * *',
     async () => {

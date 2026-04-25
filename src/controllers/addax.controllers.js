@@ -42,7 +42,7 @@ const {
   ACTIVITY_REPORT_SUBJECT_MAIL,
 } = require('../constants/mailSubjects');
 
-const test = [{ name: 'frank', address: 'franky.shity@camtrack.net' }];
+const test = [{ name: 'ulrich', address: 'ulrich.kamsu@camtrack.net' }];
 
 //const pass = process.env.PASS_MAIL;
 const pass = process.env.PASS_MAIL_SAV;
@@ -53,10 +53,6 @@ async function generateAddaxDaylyRepport() {
   const fistAndLastHourDay = getFistAndLastHourDay();
   const firstHourDay = fistAndLastHourDay.firstHourDayTimestamp;
   const lastHourDay = fistAndLastHourDay.lastHourDayTimestamp;
-
-  // const firstHourDay = "1767740400";
-  // const lastHourDay = "1767826799";
-
   const titleDate = fistAndLastHourDay.dateTitle;
   const pathFile = 'rapport/Adax/EXCEPTION-REPORT-VEHICULES-ADDAX-PETROLEUM';
 
@@ -224,7 +220,6 @@ async function generateAddaxDaylyRepport22h06h() {
 
 async function generateAddaxMonthlyRepport() {
   const firstDayLastDayMonth = getFirstAndLastDayMonth();
-
   const firstDayMonth = firstDayLastDayMonth.firstDayTimestamp;
   const lastDayMonth = firstDayLastDayMonth.lastDayTimestamp;
   const titleDate = firstDayLastDayMonth.dateTitle;
@@ -354,135 +349,155 @@ async function generateAddaxMonthlyRepport() {
 }
 
 async function AddaxMonthlyRepportSynthese() {
-  const sender = await Senders(ADDAX_PETROLEUM, 'E');
-  const receivers = await Receivers(ADDAX_PETROLEUM, 'D');
+  try {
+    const sender = await Senders(ADDAX_PETROLEUM, 'E');
+    const receivers = [{ name: 'ulrich', address: 'ulrich.kamsu@camtrack.net' }];
 
-  const firstDayLastDayMonth = getFirstAndLastDayMonth();
-  const pathFile = 'rapport/Adax/ACTIVITY-REPORT-OF-ADDAX-PETROLEUM';
+    const firstDayLastDayMonth = getFirstAndLastDayMonth();
+    const firstDayMonth = firstDayLastDayMonth.firstDayTimestamp;
+    const lastDayMonth = firstDayLastDayMonth.lastDayTimestamp;
+    const reportTitleDate = firstDayLastDayMonth.dateTitle;
+    const pathFile = 'rapport/Adax/ACTIVITY-REPORT-OF-ADDAX-PETROLEUM';
 
-  const firstDayMonth = firstDayLastDayMonth.firstDayTimestamp;
-  const lastDayMonth = firstDayLastDayMonth.lastDayTimestamp;
-  const reportTitleDate = firstDayLastDayMonth.dateTitle;
-
-  const sommaireData = await getRepportData(
-    ADMIN_ADDAX,
-    ACTIVITY_REPORT_OF_ADDAX_PETROLEUM,
-    ADDAX_PETROLEUM,
-    firstDayMonth,
-    lastDayMonth,
-    SOMMAIRE
-  );
-  const syntheseData = await getRepportData(
-    ADMIN_ADDAX,
-    SYNTHESE,
-    ADDAX_PETROLEUM,
-    firstDayMonth,
-    lastDayMonth,
-    'Total number of vehicle/véhicle communicating'
-  );
-  const speedingData = await getRepportDataUnit(
-    ADMIN_ADDAX,
-    EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM,
-    ADDAX_PETROLEUM,
-    firstDayMonth,
-    lastDayMonth,
-    EXCES_DE_VITESSE
-  );
-
-  let totalVehicle;
-  let TotalVehiculCom;
-  let totalVehicleUsed;
-  let vehiculUsedPercent;
-  let TotalKm;
-  let avrKmDriven;
-  let numberSpeedingVehicle;
-  let vitesseMax;
-
-  if (sommaireData) {
-    const sommaireArr = sommaireData.obj;
-    const total = sommaireArr.filter((item) => item['Grouping'] === 'Total');
-    const sommaireArrWithoutTotal = sommaireArr.filter(
-      (item) => item['Grouping'] !== 'Total'
+    console.log('Fetching sommaire data...');
+    const sommaireData = await getRepportData(
+      ADMIN_ADDAX,
+      ACTIVITY_REPORT_OF_ADDAX_PETROLEUM,
+      ADDAX_PETROLEUM,
+      firstDayMonth,
+      lastDayMonth,
+      SOMMAIRE
+    );
+    
+    console.log('Fetching synthese data...');
+    const syntheseData = await getRepportData(
+      ADMIN_ADDAX,
+      SYNTHESE,
+      ADDAX_PETROLEUM,
+      firstDayMonth,
+      lastDayMonth,
+      'Total number of vehicle/véhicle communicating'
+    );
+    
+    console.log('Fetching speeding data...');
+    const speedingData = await getRepportDataUnit(
+      ADMIN_ADDAX,
+      EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM,
+      ADDAX_PETROLEUM,
+      firstDayMonth,
+      lastDayMonth,
+      EXCES_DE_VITESSE
     );
 
-    const vehicleUsed = sommaireArrWithoutTotal.filter(
-      (item) => item['Heures moteur'] !== '00:00:00'
-    );
-    totalVehicleUsed = vehicleUsed.length;
+    let totalVehicle = 0;
+    let TotalVehiculCom = 0;
+    let totalVehicleUsed = 0;
+    let vehiculUsedPercent = 0;
+    let TotalKm = 0;
+    let avrKmDriven = 0;
+    let numberSpeedingVehicle = 0;
+    let vitesseMax = 0;
 
-    const kmArr = total.map((item) => {
-      return parseInt(item['Kilométrage']);
-    });
-    TotalKm = kmArr.reduce((a, b) => a + b);
-
-    avrKmDriven = Math.floor(TotalKm / totalVehicleUsed);
-
-    const vitesseMaxArr = total.map((item) => {
-      return parseInt(item['Vitesse maxi']);
-    });
-    vitesseMax = vitesseMaxArr.reduce((a, b) => a + b);
-  }
-
-  if (syntheseData) {
-    const syntheseArr = syntheseData.obj;
-    totalVehicle = syntheseArr.length;
-    vehiculUsedPercent = (totalVehicleUsed * 100) / totalVehicle;
-
-    const vehiculCom = syntheseArr.filter(
-      (item) =>
-        new Date(item['Last communication time']).getMonth() + 1 ===
-        new Date().getMonth() + 1
-    );
-    TotalVehiculCom = vehiculCom.length;
-  }
-
-  if (speedingData) {
-    const speedingArr = speedingData.obj;
-    const overSpeedVehicleArr = speedingArr.filter(
-      (item) => parseInt(item['Vitesse maxi']) > 110
-    );
-    numberSpeedingVehicle = overSpeedVehicleArr.length;
-  }
-
-  const resultTotal = {
-    'Total Number of Vehicle': totalVehicle,
-    'Number of vehicle communicating': TotalVehiculCom,
-    'Number of vehicle used': totalVehicleUsed,
-    'percentage of vehicle used': vehiculUsedPercent,
-    'Total Km driven (Km)': TotalKm,
-    'Average km driven per vehicle (Km)': avrKmDriven,
-    'Number of vehicles in speeding': numberSpeedingVehicle,
-    'max Speed': vitesseMax,
-  };
-
-  generateSyntheseSheetAddax(
-    resultTotal,
-    `${pathFile}-${reportTitleDate}.xlsx`,
-    SYNTHESE
-  );
-
-  if (sender && receivers) {
-    setTimeout(() => {
-      sendMail(
-        sender,
-        receivers,
-        pass,
-        `${ACTIVITY_REPORT_OF_ADDAX_PETROLEUM}`,
-        `${ACTIVITY_REPORT_SUBJECT_MAIL}`,
-        `${ACTIVITY_REPORT_SUBJECT_MAIL}.xlsx`,
-        path.join(__dirname, `../../${pathFile}-${reportTitleDate}.xlsx`)
+    if (sommaireData && sommaireData.obj && Array.isArray(sommaireData.obj)) {
+      console.log('Processing sommaire data...');
+      const sommaireArr = sommaireData.obj;
+      const total = sommaireArr.filter((item) => item['Grouping'] === 'Total');
+      const sommaireArrWithoutTotal = sommaireArr.filter(
+        (item) => item['Grouping'] !== 'Total'
       );
-      deleteFile(
-        path.join(__dirname, `../../${pathFile}-${reportTitleDate}.xlsx`)
+
+      const vehicleUsed = sommaireArrWithoutTotal.filter(
+        (item) => item['Heures moteur'] !== '00:00:00'
       );
-    }, 30000);
+      totalVehicleUsed = vehicleUsed.length;
+
+      if (total.length > 0) {
+        const kmArr = total.map((item) => {
+          return parseInt(item['Kilométrage']) || 0;
+        });
+        TotalKm = kmArr.reduce((a, b) => a + b, 0);
+
+        avrKmDriven = totalVehicleUsed > 0 ? Math.floor(TotalKm / totalVehicleUsed) : 0;
+
+        const vitesseMaxArr = total.map((item) => {
+          return parseInt(item['Vitesse maxi']) || 0;
+        });
+        vitesseMax = vitesseMaxArr.reduce((a, b) => a + b, 0);
+      }
+    } else {
+      console.log('No sommaire data available');
+    }
+
+    if (syntheseData && syntheseData.obj && Array.isArray(syntheseData.obj)) {
+      console.log('Processing synthese data...');
+      const syntheseArr = syntheseData.obj;
+      totalVehicle = syntheseArr.length;
+      vehiculUsedPercent = totalVehicle > 0 ? (totalVehicleUsed * 100) / totalVehicle : 0;
+
+      const vehiculCom = syntheseArr.filter(
+        (item) =>
+          new Date(item['Last communication time']).getMonth() + 1 ===
+          new Date().getMonth() + 1
+      );
+      TotalVehiculCom = vehiculCom.length;
+    } else {
+      console.log('No synthese data available');
+    }
+
+    if (speedingData && speedingData.obj && Array.isArray(speedingData.obj)) {
+      console.log('Processing speeding data...');
+      const speedingArr = speedingData.obj;
+      const overSpeedVehicleArr = speedingArr.filter(
+        (item) => parseInt(item['Vitesse maxi']) > 110
+      );
+      numberSpeedingVehicle = overSpeedVehicleArr.length;
+    } else {
+      console.log('No speeding data available');
+    }
+
+    const resultTotal = {
+      'Total Number of Vehicle': totalVehicle,
+      'Number of vehicle communicating': TotalVehiculCom,
+      'Number of vehicle used': totalVehicleUsed,
+      'percentage of vehicle used': vehiculUsedPercent,
+      'Total Km driven (Km)': TotalKm,
+      'Average km driven per vehicle (Km)': avrKmDriven,
+      'Number of vehicles in speeding': numberSpeedingVehicle,
+      'max Speed': vitesseMax,
+    };
+
+    console.log('Generating synthese sheet...');
+    generateSyntheseSheetAddax(
+      resultTotal,
+      `${pathFile}-${reportTitleDate}.xlsx`,
+      SYNTHESE
+    );
+
+    if (sender && receivers) {
+      setTimeout(() => {
+        sendMail(
+          sender,
+          receivers,
+          pass,
+          `${ACTIVITY_REPORT_OF_ADDAX_PETROLEUM}`,
+          `${ACTIVITY_REPORT_SUBJECT_MAIL}`,
+          `${ACTIVITY_REPORT_SUBJECT_MAIL}.xlsx`,
+          path.join(__dirname, `../../${pathFile}-${reportTitleDate}.xlsx`)
+        );
+        deleteFile(
+          path.join(__dirname, `../../${pathFile}-${reportTitleDate}.xlsx`)
+        );
+      }, 30000);
+    }
+  } catch (error) {
+    console.error('Error in AddaxMonthlyRepportSynthese:', error);
   }
 }
 
 async function generateAddaxRepports() {
-  // await generateAddaxDaylyRepport();
+    //await generateAddaxDaylyRepport();
   //await generateAddaxDaylyRepport22h06h();
-  // await generateAddaxMonthlyRepport();
+  //await generateAddaxMonthlyRepport();
   cron.schedule(
     '30 6 * * *',
     async () => {

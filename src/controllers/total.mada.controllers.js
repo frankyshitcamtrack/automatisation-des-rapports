@@ -32,7 +32,7 @@ const {
 const { STATUS, TRIP_END, TRIP } = require('../constants/subGroups');
 const { TOTAL_CLOTURE_SUBJECT_MAIL, TOTAL_RANKING_SUBJECT_MAIL, TOTAL_NIGTH_DRIVING_SUBJECT_MAIL, TOTAL_REPOS_HEBDO_SUBJECT_MAIL } = require('../constants/mailSubjects');
 const { devconfig } = require('../config/wialong.config')
-const test = [{ name: 'frank', address: 'franky.shity@camtrack.net' }];
+const test = [{ name: 'ulrich', address: 'ulrich.kamsu@camtrack.net' }];
 
 const ymaneTokenMada = devconfig.ymaneTokenMada
 

@@ -168,6 +168,12 @@ async function generateSyntheseSheetAddax(data, path, sheet) {
 
   if (isExistPath) {
     workbook.xlsx.readFile(path).then(() => {
+      const existingWorksheet = workbook.getWorksheet(sheet);
+      if (existingWorksheet) {
+        console.log(`Worksheet ${sheet} already exists, skipping creation`);
+        return;
+      }
+      
       const worksheet = workbook.addWorksheet(sheet);
 
       worksheet.views = [{ showGridLines: false }];
@@ -444,6 +450,8 @@ async function generateSyntheseSheetAddax(data, path, sheet) {
         .catch((err) => {
           console.log(err);
         });
+    }).catch((err) => {
+      console.log('Error reading file:', err);
     });
   }
 }

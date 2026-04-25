@@ -285,7 +285,7 @@ async function generateMonthlyRepportDKT() {
     const receivers = await Receivers(DKT_CAMEROUN, 'D');
 
     //const sender = 'rapport.sav@camtrack.net';
-    //const receivers = ['franky.shity@camtrack.net'];
+    //const receivers = ['ulrich.kamsu@camtrack.net'];
 
     const fistAndLastHourDay = getFirstAndLastDayMonth();
     const firstHourDay = fistAndLastHourDay.firstDayTimestamp;

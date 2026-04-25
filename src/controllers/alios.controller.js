@@ -34,7 +34,7 @@ async function generateDaylyAlios() {
   const receivers = await Receivers(ALIOS, 'D');
 
   ///const sender = 'rapport.sav@camtrack.net';
-  ///const receivers = ['franky.shity@camtrack.net'];
+  ///const receivers = ['ulrich.kamsu@camtrack.net'];
 
   const fistAndLastHourDay = getFistAndLastHourActualDay();
   const firstHourDay = fistAndLastHourDay.firstHourDayTimestamp;

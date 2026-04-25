@@ -8,12 +8,12 @@
     "watch": "nodemon app.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "author": "shiti franky",
+  "author": "shiti ulrich",
   "license": "ISC",
   "dependencies": {
     "axios": "^1.6.8",
     "body-parser": "^1.20.2",
-    "chart.js": "^3.9.1",
+    "chart.js": "^4.4.8",
     "chartjs-adapter-date-fns": "^3.0.0",
     "chartjs-node-canvas": "^5.0.0",
     "cors": "^2.8.5",

@@ -29,7 +29,7 @@ const { devconfig } = require('../config/wialong.config')
 
 
 const ymaneToken = devconfig.ymaneToken
-const test = [{ name: 'frank', address: 'franky.shity@camtrack.net' }];
+const test = [{ name: 'ulrich', address: 'ulrich.kamsu@camtrack.net' }];
 
 //const pass = process.env.PASS_MAIL;
 const pass = process.env.PASS_NOTIFICATION;

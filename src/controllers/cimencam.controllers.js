@@ -28,7 +28,7 @@ async function generateDaylyRepportCimencam() {
   //const sender ='ghislain.kamgang@camtrack.net'
 
   /*  const receivers =[
-      { name: 'frank', address: 'franky.shity@camtrack.net' },
+      { name: 'ulrich', address: 'ulrich.kamsu@camtrack.net' },
       { name: 'ghisl', address: 'ghislain.kamgang@camtrack.net'}, 
     ]  
      */
