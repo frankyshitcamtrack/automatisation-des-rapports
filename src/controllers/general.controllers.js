@@ -12,8 +12,8 @@ const { generateTotalRepports } = require('./total.controllers');
 const { generateTotalMadaRepports } = require('./total.mada.controllers')
 
 async function generalControllers() {
-  await generateAllRepportGuinness();
   await generateAddaxRepports();
+  await generateAllRepportGuinness();
   await generateAllRepportPerenco();
   await generateAllRepportCimencam();
   await generateAllRepportCotco();
@@ -23,15 +23,5 @@ async function generalControllers() {
   await generateAllAliosRepport();
   await generateTotalMadaRepports();
   await generateTotalRepports();
-  /*   cron.schedule(
-      `00 12 * * *`,
-      async () => {
-        await generateTotalRepports();
-      },
-      {
-        scheduled: true,
-        timezone: 'Africa/Lagos',
-      }
-    ); */
 }
 module.exports = { generalControllers };

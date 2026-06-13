@@ -376,7 +376,7 @@ async function generateMonthlyRepportKPDC() {
     const sender = await Senders(KPDC, 'E');
     const receivers = await Receivers(KPDC, 'D');
     //const sender = 'rapport.sav@camtrack.net';
-    //const receivers = ['ulrichshiti737@gmail.com,ulrich.kamsu@camtrack.net'];
+    //const receivers = ['frankyshiti737@gmail.com,franky.shity@camtrack.net'];
     const fistAndLastHourDay = getFirstAndLastDayMonth();
     const firstHourDay = fistAndLastHourDay.firstDayTimestamp;
     const lastHourDay = fistAndLastHourDay.lastDayTimestamp;

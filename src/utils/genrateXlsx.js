@@ -2070,7 +2070,7 @@ async function generateDashbordDKT(data, sheet, path) {
 
         //add logo DKT headers
         const logoKPDC = workbook.addImage({
-          buffer: fs.readFileSync('rapport/DKT/assets/dkt.png'),
+          buffer: fs.readFileSync('rapport/dkt/assets/dkt.png'),
           extension: 'png',
         });
         worksheet.addImage(logoKPDC, {
@@ -2446,7 +2446,7 @@ async function convertJsonToExcelTotal(data, sheet, path, excelColum, colorSheet
     });
 
     const logo1 = workbook.addImage({
-      buffer: fs.readFileSync('rapport/Total/assets/total.png'),
+      buffer: fs.readFileSync('rapport/Total/assets/Total.png'),
       extension: 'png',
     });
 

@@ -29,8 +29,6 @@ const { devconfig } = require('../config/wialong.config')
 
 
 const ymaneToken = devconfig.ymaneToken
-const test = [{ name: 'ulrich', address: 'ulrich.kamsu@camtrack.net' }];
-
 //const pass = process.env.PASS_MAIL;
 const pass = process.env.PASS_NOTIFICATION;
 
@@ -66,10 +64,23 @@ function isEmptyValue(value) {
 }
 
 
+function parseCronHour(schedule, label) {
+    if (!schedule || !schedule[0] || !schedule[0].address) {
+        console.error(`[CRON] Heure invalide pour ${label}: valeur manquante dans Google Sheets`);
+        return null;
+    }
+    const parts = schedule[0].address.split(':');
+    if (parts.length < 2 || isNaN(parseInt(parts[0])) || isNaN(parseInt(parts[1]))) {
+        console.error(`[CRON] Format d'heure invalide pour ${label}: "${schedule[0].address}"`);
+        return null;
+    }
+    return parts;
+}
+
 //nighht driving
-async function generateNigthDrivingReport() {
+async function generateNigthDrivingReport(receiversOverride) {
     const sender = await totalSenders(CAMEROUN_NIGHT_DRIVING_REPORT, 'B');
-    const receivers = await totalReceivers(CAMEROUN_NIGHT_DRIVING_REPORT, 'C');
+    const receivers = receiversOverride || await totalReceivers(CAMEROUN_NIGHT_DRIVING_REPORT, 'C');
 
     const totalTrucks = await getTotalTrucks(ymaneToken);
     const totalTransporter = await getTotalTransporter(ymaneToken);
@@ -89,7 +100,7 @@ async function generateNigthDrivingReport() {
     const totalNigthsDriving = await getTotalNigths(fisrtHourNigth, lastHourNigth, ymaneToken);
 
 
-    if (totalTrucks, totalTransporter, totalAfiliate) {
+    if (totalTrucks && totalTransporter && totalAfiliate) {
         const nigtDrivingData = processNightDrivingSimple(totalNigthsDriving["resultat"], drivers['resultat'], totalTrucks['resultat'], totalTransporter['resultat'], totalAfiliate['resultat'])
 
         await convertJsonToExcelTotal(
@@ -191,7 +202,7 @@ async function generateTotalClotureRepport(firstDate, lastDate) {
                 const column = [{ key: "Filiale" }, { key: "Transporteur" }, { key: 'Grouping' }, { key: 'Status Ignition' }, { key: 'Heure de Cloture' }, { key: 'Emplacement' }, { key: 'Coordonnées' }, { key: "Statut POI" }];
                 const fleetColumn = [{ key: "Transporteur" }, { key: "Nombre De Camions" }, { key: "Etat flotte" }, { key: "Heure De cloture" }, { key: "Nombres de Véhicules Actifs" }, { key: "Camions Hors POI" }, { key: "Derniere mise a jour" }];
 
-                if (totalTrucks, totalTransporter, totalAfiliate, PIO) {
+                if (totalTrucks && totalTransporter && totalAfiliate && PIO) {
                     const finalData = mergeSimpleParkingData(fullArr, totalTrucks["resultat"], totalTransporter["resultat"], totalAfiliate["resultat"]);
 
                     const filterData = finalData.map(item => {
@@ -273,17 +284,13 @@ async function generateTotalClotureRepport(firstDate, lastDate) {
                             'Feuille Etat Flotte',
                             `${pathFile}-${titleDate}.xlsx`,
                             fleetColumn
-                        ).then(
-
-                            setTimeout(async () => {
-                                await convertJsonToExcelTotal(
-                                    listVehicleData,
-                                    'Feuille Liste des camions',
-                                    `${pathFile}-${titleDate}.xlsx`,
-                                    column
-                                )
-                            }, 5000)
-
+                        );
+                        await new Promise(resolve => setTimeout(resolve, 5000));
+                        await convertJsonToExcelTotal(
+                            listVehicleData,
+                            'Feuille Liste des camions',
+                            `${pathFile}-${titleDate}.xlsx`,
+                            column
                         );
                     }
 
@@ -345,7 +352,7 @@ async function generateTotalRankingRepport() {
 
 
 
-    if (drivers, getSummaryExceptions, exceptionType, getSummaryTrip) {
+    if (drivers && getSummaryExceptions && exceptionType && getSummaryTrip) {
         const ranking = analyzeDrivers(drivers["resultat"], exceptionType, getSummaryExceptions['resultat'], getSummaryTrip['resultat'], transporter['resultat']);
 
         if (ranking) {
@@ -407,10 +414,10 @@ async function generateTotalRankingRepport() {
 }
 
 //repos hebdo
-async function generateTotalReposHebdo() {
+async function generateTotalReposHebdo(receiversOverride) {
     console.log('generate repos hebdo');
     const sender = await totalSenders(CAMEROUN_REPOS_HEBDOMADAIRE, 'B');
-    const receivers = await totalReceivers(CAMEROUN_REPOS_HEBDOMADAIRE, 'C');
+    const receivers = receiversOverride || await totalReceivers(CAMEROUN_REPOS_HEBDOMADAIRE, 'C');
 
 
     const fistAndLastHourDay = getFistAndLastHourDay();
@@ -569,35 +576,30 @@ async function generateTotalReposHebdo() {
             ' Feuille Etat Flotte',
             `${pathFile}-${titleDate}.xlsx`,
             columnFlotte
-        ).then(
-            setTimeout(async () => {
-
-                await convertJsonToExcelTotal(
-                    resultatFinal,
-                    'Feuille Liste de chauffeurs',
-                    `${pathFile}-${titleDate}.xlsx`,
-                    columnDriver
-                )
-            }, 5000)
-        )
-            .then(() => {
-                if (sender && receivers) {
-                    setTimeout(() => {
-                        sendMail(
-                            sender,
-                            receivers,
-                            pass,
-                            `${RAPPORT_REPOS}_${titleDate}`,
-                            `${TOTAL_REPOS_HEBDO_SUBJECT_MAIL}`,
-                            `${RAPPORT_REPOS}_${titleDate}.xlsx`,
-                            path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`)
-                        );
-                        deleteFile(
-                            path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`)
-                        );
-                    }, 30000);
-                }
-            })
+        );
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        await convertJsonToExcelTotal(
+            resultatFinal,
+            'Feuille Liste de chauffeurs',
+            `${pathFile}-${titleDate}.xlsx`,
+            columnDriver
+        );
+        if (sender && receivers) {
+            setTimeout(() => {
+                sendMail(
+                    sender,
+                    receivers,
+                    pass,
+                    `${RAPPORT_REPOS}_${titleDate}`,
+                    `${TOTAL_REPOS_HEBDO_SUBJECT_MAIL}`,
+                    `${RAPPORT_REPOS}_${titleDate}.xlsx`,
+                    path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`)
+                );
+                deleteFile(
+                    path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`)
+                );
+            }, 30000);
+        }
     }
 
 
@@ -607,29 +609,15 @@ async function generateTotalReposHebdo() {
 async function generateTotalRepports() {
 
     console.log('load total report');
-    const hourScheduleRanking = await totalReceivers(CAMEROUN_RANKING_REPORT, 'F');
-    const hourScheduleNigth = await totalReceivers(CAMEROUN_NIGHT_DRIVING_REPORT, 'F');
-    const hourScheduleCloture = await totalReceivers(CAMEROUN_CLOTURE_ACTIVITE, 'F');
-    const hourScheduleRepos = await totalReceivers(CAMEROUN_REPOS_HEBDOMADAIRE, 'F');
 
-    const hourScheduleNigthHour = hourScheduleNigth[0].address.split(':')[0];
-    const hourScheduleRankingHour = hourScheduleRanking[0].address.split(':');
-    const hourScheduleReposHour = hourScheduleRepos[0].address.split(':')
+    const hourScheduleReposParts = parseCronHour(await totalReceivers(CAMEROUN_REPOS_HEBDOMADAIRE, 'F'), 'Repos Hebdo');
+    const hourScheduleNigthParts = parseCronHour(await totalReceivers(CAMEROUN_NIGHT_DRIVING_REPORT, 'F'), 'Conduite Nuit');
+    const hourScheduleRankingParts = parseCronHour(await totalReceivers(CAMEROUN_RANKING_REPORT, 'F'), 'Ranking');
 
-
-
-    //await generateTotalClotureRepport('2025-12-17 00:00:00', '2025-12-17 21:00:00')
-    //await generateTotalReposHebdo();
-    // await generateNigthDrivingReport();
-    //await generateTotalRankingRepport();
-
-    //console.log(hourScheduleReposHour);
     cron.schedule('15 21-23,0-3 * * *', async () => {
         const now = moment();
         const startDate = getStartDateForNight(now);
-
         const endDate = now.clone().subtract(10, 'minutes').startOf('hour');
-
         await generateTotalClotureRepport(
             startDate.format('YYYY-MM-DD HH:mm:ss'),
             endDate.format('YYYY-MM-DD HH:mm:ss')
@@ -639,40 +627,29 @@ async function generateTotalRepports() {
         timezone: 'Africa/Lagos',
     });
 
+    if (hourScheduleReposParts) {
+        cron.schedule(
+            `${hourScheduleReposParts[1]} ${hourScheduleReposParts[0]} * * *`,
+            async () => { await generateTotalReposHebdo(); },
+            { scheduled: true, timezone: 'Africa/Lagos' }
+        );
+    }
 
-    cron.schedule(
-        `${hourScheduleReposHour[1]} ${hourScheduleReposHour[0]} * * *`,
-        async () => {
-            await generateTotalReposHebdo();
-        },
-        {
-            scheduled: true,
-            timezone: 'Africa/Lagos',
-        }
-    );
+    if (hourScheduleNigthParts) {
+        cron.schedule(
+            `00 ${hourScheduleNigthParts[0]} * * *`,
+            async () => { await generateNigthDrivingReport(); },
+            { scheduled: true, timezone: 'Africa/Lagos' }
+        );
+    }
 
-    cron.schedule(
-        `00 ${hourScheduleNigthHour} * * *`,
-        async () => {
-            await generateNigthDrivingReport();
-        },
-        {
-            scheduled: true,
-            timezone: 'Africa/Lagos',
-        }
-    );
-
-
-    cron.schedule(
-        `${hourScheduleRankingHour[1]} ${hourScheduleRankingHour[0]} 10 1,2,3,4,5,6,7,8,9,10,11,12 *`,
-        async () => {
-            await generateTotalRankingRepport();
-        },
-        {
-            scheduled: true,
-            timezone: 'Africa/Lagos',
-        }
-    );
+    if (hourScheduleRankingParts) {
+        cron.schedule(
+            `${hourScheduleRankingParts[1]} ${hourScheduleRankingParts[0]} 10 1,2,3,4,5,6,7,8,9,10,11,12 *`,
+            async () => { await generateTotalRankingRepport(); },
+            { scheduled: true, timezone: 'Africa/Lagos' }
+        );
+    }
 }
 
 

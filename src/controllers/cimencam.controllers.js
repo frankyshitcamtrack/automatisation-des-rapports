@@ -25,13 +25,6 @@ async function generateDaylyRepportCimencam() {
   const receivers = await Receivers(CIMENCAM, 'D');
   const fistAndLastHourDay = getFistAndLastHourDay();
   const titleDate = fistAndLastHourDay.dateTitle;
-  //const sender ='ghislain.kamgang@camtrack.net'
-
-  /*  const receivers =[
-      { name: 'ulrich', address: 'ulrich.kamsu@camtrack.net' },
-      { name: 'ghisl', address: 'ghislain.kamgang@camtrack.net'}, 
-    ]  
-     */
 
   const pathFile = 'rapport/Cimencam/RAPPORT-CIMENCAM';
 
@@ -77,7 +70,7 @@ async function generateDaylyRepportCimencam() {
 }
 
 async function generateAllRepportCimencam() {
-  //await generateDaylyRepportCimencam();
+  // await generateDaylyRepportCimencam();
   cron.schedule(
     '30 6 * * *',
     async () => {

@@ -33,9 +33,6 @@ async function generateDaylyAlios() {
   const sender = await Senders(ALIOS, 'E');
   const receivers = await Receivers(ALIOS, 'D');
 
-  ///const sender = 'rapport.sav@camtrack.net';
-  ///const receivers = ['ulrich.kamsu@camtrack.net'];
-
   const fistAndLastHourDay = getFistAndLastHourActualDay();
   const firstHourDay = fistAndLastHourDay.firstHourDayTimestamp;
   const lastHourDay = fistAndLastHourDay.lastHourDayTimestamp;
@@ -105,7 +102,7 @@ async function generateDaylyAlios() {
 }
 
 async function generateAllAliosRepport() {
-  //await generateDaylyAlios();
+  // await generateDaylyAlios();
   cron.schedule(
     '30 6 * * *',
     async () => {

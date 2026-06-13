@@ -87,38 +87,21 @@ function dateFormatMinusOneDay(date) {
 }
 
 function dateFormatMinusTwoDay(date) {
-  const today = date.getDate();
-
-  if (today === 1) {
-    date.setDate(0);
-    return (
-      [
-        date.getFullYear(),
-        padTwoDigits(date.getMonth() + 1),
-        padTwoDigits(date.getDate() - 2),
-      ].join('-') +
-      ' ' +
-      [
-        padTwoDigits(date.getHours()),
-        padTwoDigits(date.getMinutes()),
-        padTwoDigits(date.getSeconds()),
-      ].join(':')
-    );
-  } else {
-    return (
-      [
-        date.getFullYear(),
-        padTwoDigits(date.getMonth() + 1),
-        padTwoDigits(date.getDate() - 2),
-      ].join('-') +
-      ' ' +
-      [
-        padTwoDigits(date.getHours()),
-        padTwoDigits(date.getMinutes()),
-        padTwoDigits(date.getSeconds()),
-      ].join(':')
-    );
-  }
+  const d = new Date(date.getTime());
+  d.setDate(d.getDate() - 2);
+  return (
+    [
+      d.getFullYear(),
+      padTwoDigits(d.getMonth() + 1),
+      padTwoDigits(d.getDate()),
+    ].join('-') +
+    ' ' +
+    [
+      padTwoDigits(d.getHours()),
+      padTwoDigits(d.getMinutes()),
+      padTwoDigits(d.getSeconds()),
+    ].join(':')
+  );
 }
 
 function dateFormatMinusSevenDay(date) {
@@ -189,15 +172,9 @@ function dateFormatPlusOneHour(val) {
   );
 }
 
-function convertDateToTimeStamp(dateString, timeZone = 'Africa/Lagos') {
-
-  const localDate = new Date(`${dateString} GMT+0100`);
-
-  const date = new Date(dateString);
-  const offset = date.getTimezoneOffset();
-  const localTimestamp = date.getTime() - (offset * 60 * 1000);
-
-  return Math.floor(localTimestamp / 1000);
+function convertDateToTimeStamp(dateString) {
+  const date = new Date(`${dateString} GMT+0100`);
+  return Math.floor(date.getTime() / 1000);
 }
 
 function convertDateToTimeStampUTC(dateString) {

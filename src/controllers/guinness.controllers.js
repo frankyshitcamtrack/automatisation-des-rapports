@@ -32,10 +32,10 @@ const {
 //const pass=process.env.PASS_MAIL_FRANCK;
 const pass = process.env.PASS_MAIL_SAV;
 
-async function generateDaylyRepportGuinness() {
+async function generateDaylyRepportGuinness(receiversOverride) {
   const sender = await Senders(GUINNESS, 'E');
-  const receivers = await Receivers(GUINNESS, 'D');
-  const cc = [{ name: 'ulrich', address: 'ulrich.kamsu@camtrack.net' }];
+  const receivers = receiversOverride || await Receivers(GUINNESS, 'D');
+  const cc = [];
 
   const fistAndLastHourDay = getFistAndLastHourDay();
   const firstHourDay = fistAndLastHourDay.firstHourDayTimestamp;

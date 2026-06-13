@@ -42,123 +42,51 @@ const {
   ACTIVITY_REPORT_SUBJECT_MAIL,
 } = require('../constants/mailSubjects');
 
-const test = [{ name: 'ulrich', address: 'ulrich.kamsu@camtrack.net' }];
-
 //const pass = process.env.PASS_MAIL;
 const pass = process.env.PASS_MAIL_SAV;
 
 async function generateAddaxDaylyRepport() {
   const sender = await Senders(ADDAX_PETROLEUM, 'E');
   const receivers = await Receivers(ADDAX_PETROLEUM, 'D');
-  const fistAndLastHourDay = getFistAndLastHourDay();
-  const firstHourDay = fistAndLastHourDay.firstHourDayTimestamp;
-  const lastHourDay = fistAndLastHourDay.lastHourDayTimestamp;
-  const titleDate = fistAndLastHourDay.dateTitle;
+  const cc = [];
+
+  const { firstHourDayTimestamp: firstHourDay, lastHourDayTimestamp: lastHourDay, dateTitle: titleDate } = getFistAndLastHourDay();
   const pathFile = 'rapport/Adax/EXCEPTION-REPORT-VEHICULES-ADDAX-PETROLEUM';
 
-  await getRepportData(
-    ADMIN_ADDAX,
-    EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM,
-    ADDAX_PETROLEUM,
-    firstHourDay,
-    lastHourDay,
-    EXCESSIVE_IDLE
-  )
-    .then(async (res) => {
-      const objLenth = res?.obj.length;
-      if (objLenth > 0) {
-        const data = res.obj;
-        const column = res.excelColum;
-        await convertJsonToExcel(
-          data,
-          EXCESSIVE_IDLE,
-          `${pathFile}-${titleDate}.xlsx`,
-          column
+  try {
+    const idleRes = await getRepportData(ADMIN_ADDAX, EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM, ADDAX_PETROLEUM, firstHourDay, lastHourDay, EXCESSIVE_IDLE);
+    if (idleRes?.obj.length > 0) {
+      await convertJsonToExcel(idleRes.obj, EXCESSIVE_IDLE, `${pathFile}-${titleDate}.xlsx`, idleRes.excelColum);
+    } else console.log(`no data found in ${EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM} ${EXCESSIVE_IDLE}`);
+
+    const ecoRes = await getRepportData(ADMIN_ADDAX, EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM, ADDAX_PETROLEUM, firstHourDay, lastHourDay, ECO_CONDUITE);
+    if (ecoRes?.obj.length > 0) {
+      await convertJsonToExcel(ecoRes.obj, ECO_CONDUITE, `${pathFile}-${titleDate}.xlsx`, ecoRes.excelColum);
+    } else console.log(`no data found in ${EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM} ${ECO_CONDUITE}`);
+
+    const speedRes = await getRepportData(ADMIN_ADDAX, EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM, ADDAX_PETROLEUM, firstHourDay, lastHourDay, EXCES_DE_VITESSE);
+    if (speedRes?.obj.length > 0) {
+      await convertJsonToExcel(speedRes.obj, EXCES_DE_VITESSE, `${pathFile}-${titleDate}.xlsx`, speedRes.excelColum);
+    } else console.log(`no data found in ${EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM} ${EXCES_DE_VITESSE}`);
+
+    if (sender && receivers) {
+      setTimeout(() => {
+        sendMail(
+          sender,
+          receivers,
+          pass,
+          EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM,
+          `${EXCEPTION_REPORT_SUBJECT_MAIL}`,
+          `${EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM}.xlsx`,
+          path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`),
+          cc
         );
-      } else {
-        console.log(
-          `no data found in ${EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM} ${EXCESSIVE_IDLE}`
-        );
-      }
-    })
-
-    .then(async () => {
-      await getRepportData(
-        ADMIN_ADDAX,
-        EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM,
-        ADDAX_PETROLEUM,
-        firstHourDay,
-        lastHourDay,
-        ECO_CONDUITE
-      )
-        .then(async (res) => {
-          const objLenth = res?.obj.length;
-          if (objLenth > 0) {
-            const data = res.obj;
-            const column = res.excelColum;
-            await convertJsonToExcel(
-              data,
-              ECO_CONDUITE,
-              `${pathFile}-${titleDate}.xlsx`,
-              column
-            );
-          } else {
-            console.log(
-              `no data found in ${EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM} ${ECO_CONDUITE}`
-            );
-          }
-        })
-        .catch((err) => console.log(err));
-    })
-
-    .then(async () => {
-      await getRepportData(
-        ADMIN_ADDAX,
-        EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM,
-        ADDAX_PETROLEUM,
-        firstHourDay,
-        lastHourDay,
-        EXCES_DE_VITESSE
-      )
-        .then(async (res) => {
-          const objLenth = res?.obj.length;
-          if (objLenth > 0) {
-            const data = res.obj;
-            const column = res.excelColum;
-            await convertJsonToExcel(
-              data,
-              EXCES_DE_VITESSE,
-              `${pathFile}-${titleDate}.xlsx`,
-              column
-            );
-          } else {
-            console.log(
-              `no data found in ${EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM} ${EXCES_DE_VITESSE}`
-            );
-          }
-        })
-        .catch((err) => console.log(err));
-    })
-
-    .then(() => {
-      if (sender && receivers) {
-        setTimeout(() => {
-          sendMail(
-            sender,
-            receivers,
-            pass,
-            EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM,
-            `${EXCEPTION_REPORT_SUBJECT_MAIL}`,
-            `${EXCEPTION_REPORT_VEHICULES_ADDAX_PETROLEUM}.xlsx`,
-            path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`)
-          );
-          deleteFile(
-            path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`)
-          );
-        }, 30000);
-      }
-    })
-    .catch((err) => console.log(err));
+        deleteFile(path.join(__dirname, `../../${pathFile}-${titleDate}.xlsx`));
+      }, 30000);
+    }
+  } catch (err) {
+    console.log(err);
+  }
 }
 
 async function generateAddaxDaylyRepport22h06h() {
@@ -351,7 +279,7 @@ async function generateAddaxMonthlyRepport() {
 async function AddaxMonthlyRepportSynthese() {
   try {
     const sender = await Senders(ADDAX_PETROLEUM, 'E');
-    const receivers = [{ name: 'ulrich', address: 'ulrich.kamsu@camtrack.net' }];
+    const receivers = await Receivers(ADDAX_PETROLEUM, 'D');
 
     const firstDayLastDayMonth = getFirstAndLastDayMonth();
     const firstDayMonth = firstDayLastDayMonth.firstDayTimestamp;
@@ -495,14 +423,10 @@ async function AddaxMonthlyRepportSynthese() {
 }
 
 async function generateAddaxRepports() {
-    //await generateAddaxDaylyRepport();
-  //await generateAddaxDaylyRepport22h06h();
-  //await generateAddaxMonthlyRepport();
   cron.schedule(
     '30 6 * * *',
     async () => {
       await generateAddaxDaylyRepport();
-      await generateAddaxDaylyRepport22h06h();
     },
     {
       scheduled: true,

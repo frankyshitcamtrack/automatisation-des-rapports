@@ -78,18 +78,6 @@ async function generateDaylyRepportRazelVL() {
     const conduitWeekend = [];
     const sender = await Senders(RAZEL, 'E');
     const receivers = await Receivers(RAZEL, 'D');
-    /*   const sender = 'rapport.sav@camtrack.net';
-    const receivers = [
-      'ulrich.kamsu@camtrack.net',
-      'j.belloy@razel-bec.fayat.com',
-      'lrichard@razel.fr',
-      'ageorge@razel.fr',
-      'wketchankeu@razel.fr',
-      'wmbassi@razel.fr',
-      'Andjele@razel.fr',
-      'joel.youassi@camtrack.net',
-      'sav@camtrack.net',
-    ]; */
     const fistAndLastHourDay = getFistAndLastHourDay();
 
     const firstHourDay = fistAndLastHourDay.firstHourDayTimestamp;
@@ -966,19 +954,6 @@ async function generateWeeklyRepportRazelVL() {
     const conduitWeekend = [];
     const sender = await Senders(RAZEL, 'E');
     const receivers = await Receivers(RAZEL, 'D');
-
-    /*    const sender = 'rapport.sav@camtrack.net';
-    const receivers = [
-      'ulrich.kamsu@camtrack.net',
-      '	j.belloy@razel-bec.fayat.com',
-      'lrichard@razel.fr',
-      'ageorge@razel.fr',
-      'wketchankeu@razel.fr',
-      'wmbassi@razel.fr',
-      'Andjele@razel.fr',
-      'joel.youassi@camtrack.net',
-      'sav@camtrack.net',
-    ]; */
     const fistAndLastHourDay = getFirstAndLastSevendays();
 
     const firstHourDay = fistAndLastHourDay.firstHourDayTimestamp;
@@ -1747,20 +1722,6 @@ async function generateDaylyRepportRazelPL() {
     const conduitWeekend = [];
     const sender = await Senders(RAZEL, 'E');
     const receivers = await Receivers(RAZEL, 'D');
-
-    /*     const sender = 'rapport.sav@camtrack.net';
-    const receivers = [
-      'ulrich.kamsu@camtrack.net',
-      '	j.belloy@razel-bec.fayat.com',
-      'lrichard@razel.fr',
-      'ageorge@razel.fr',
-      'wketchankeu@razel.fr',
-      'wmbassi@razel.fr',
-      'Andjele@razel.fr',
-      'joel.youassi@camtrack.net',
-      'sav@camtrack.net',
-    ];
- */
     const fistAndLastHourDay = getFistAndLastHourDay();
     const firstHourDay = fistAndLastHourDay.firstHourDayTimestamp;
     const lastHourDay = fistAndLastHourDay.lastHourDayTimestamp;
@@ -2527,19 +2488,6 @@ async function generateWeeklyRepportRazelPL() {
     const conduitWeekend = [];
     const sender = await Senders(RAZEL, 'E');
     const receivers = await Receivers(RAZEL, 'D');
-    /*    const sender = 'rapport.sav@camtrack.net';
-    const receivers = [
-      'ulrich.kamsu@camtrack.net',
-      '	j.belloy@razel-bec.fayat.com',
-      'lrichard@razel.fr',
-      'ageorge@razel.fr',
-      'wketchankeu@razel.fr',
-      'wmbassi@razel.fr',
-      'Andjele@razel.fr',
-      'joel.youassi@camtrack.net',
-      'sav@camtrack.net',
-    ]; */
-
     const fistAndLastHourDay = getFirstAndLastSevendays();
     const firstHourDay = fistAndLastHourDay.firstHourDayTimestamp;
     const lastHourDay = fistAndLastHourDay.lastHourDayTimestamp;
@@ -3298,10 +3246,10 @@ async function generateWeeklyRepportRazelPL() {
 }
 
 async function generateAllRepportRazel() {
-  //await generateDaylyRepportRazelVL();
-  //await generateDaylyRepportRazelPL();
-  //await generateWeeklyRepportRazelVL();
-  //await generateWeeklyRepportRazelPL();
+  // await generateDaylyRepportRazelVL();
+  // await generateDaylyRepportRazelPL();
+  // await generateWeeklyRepportRazelVL();
+  // await generateWeeklyRepportRazelPL();
   cron.schedule(
     '30 06 * * *',
     async () => {

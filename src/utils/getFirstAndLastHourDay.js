@@ -123,20 +123,19 @@ function getFistAndLastHourDay22H06H() {
 function getFistAndLastHourDay18H05H() {
   let startOfDay = new Date();
 
-  startOfDay.setHours(17, 0, 0);
+  startOfDay.setHours(18, 0, 0);
   let firstHourDayFormat = dateFormatMinusOneDay(startOfDay);
-
+  let firstHourDayTimestamp = convertDateToTimeStamp(firstHourDayFormat);
 
   let endofDay = new Date();
   endofDay.setHours(6, 0, 0);
   let lasthourDayFormat = dateInYyyyMmDdHhMmSs(endofDay);
-
-
+  let lastHourDayTimestamp = convertDateToTimeStamp(lasthourDayFormat);
 
   let date = new Date();
   let dateTitle = dateFormatMinusOneDay(date).split(' ')[0];
 
-  return { firstHourDayFormat, lasthourDayFormat, dateTitle };
+  return { firstHourDayFormat, lasthourDayFormat, firstHourDayTimestamp, lastHourDayTimestamp, dateTitle };
 }
 
 
